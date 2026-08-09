@@ -1,0 +1,90 @@
+import { Box, Stack, Typography } from "@mui/material";
+import { useUnit } from "effector-react";
+import { session } from "../session";
+import { getSuite } from "../lib/suites";
+import type { ZestiState } from "../lib/types";
+import Card from "./Card";
+import RevealPanel from "./RevealPanel";
+
+export default function Deck() {
+  const state = useUnit(session.$state) as ZestiState | null;
+  const peerId = useUnit(session.$peerId);
+
+  if (!state) return null;
+  const isPO = state.hostPeerId === peerId;
+  const turn = state.turns.at(-1);
+  const suite = getSuite(state.meta.suite);
+  const myVote = turn?.participants[peerId ?? ""];
+
+  // No active round yet.
+  if (!turn || turn.status === "idle") {
+    return (
+      <Typography color="text.secondary" sx={{ textAlign: "center", py: 4 }}>
+        {isPO
+          ? "Start a round to begin voting"
+          : "Waiting for the PO to start a round…"}
+      </Typography>
+    );
+  }
+
+  // Revealed: show all votes with flip animation + stats.
+  if (turn.status === "revealed") {
+    const participants = Object.values(state.participants).filter(
+      (p) => !state.kicked.includes(p.id),
+    );
+    const voters = participants.filter(
+      (p) => turn.participants[p.id] !== undefined,
+    );
+    return (
+      <Box>
+        <RevealPanel />
+        <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap", mt: 2 }}>
+          {voters.map((p, i) => (
+            <Box key={p.id} sx={{ textAlign: "center" }}>
+              <Card value={turn.participants[p.id]} revealed delay={i * 120} />
+              <Typography variant="caption" color="text.secondary">
+                {p.name}
+              </Typography>
+            </Box>
+          ))}
+        </Stack>
+      </Box>
+    );
+  }
+
+  // Voting: devs pick a card (UI-blind). PO sees only the deck, not values.
+  return (
+    <Box>
+      <Typography variant="overline" color="text.secondary">
+        {isPO ? "Voting in progress…" : "Pick your estimate"}
+      </Typography>
+      <Stack
+        direction="row"
+        spacing={1.5}
+        sx={{
+          flexWrap: "wrap",
+          mt: 1,
+          justifyContent: { xs: "center", md: "flex-start" },
+        }}
+      >
+        {suite.cards.map((value) => (
+          <Card
+            key={String(value)}
+            value={value}
+            selected={myVote === value}
+            disabled={isPO}
+            onClick={() =>
+              peerId &&
+              session.events.submitVote({ participantId: peerId, vote: value })
+            }
+          />
+        ))}
+      </Stack>
+      {!isPO && myVote !== undefined && (
+        <Typography color="success.main" sx={{ mt: 2 }}>
+          ✓ You voted — waiting for the others…
+        </Typography>
+      )}
+    </Box>
+  );
+}
