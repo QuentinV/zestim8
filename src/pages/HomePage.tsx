@@ -13,7 +13,6 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import { v4 as uuid } from "uuid";
-import { session } from "../session";
 import { setIdentity } from "../lib/identity";
 import type { Role } from "../lib/identity";
 import Footer from "../components/Footer";
@@ -28,7 +27,6 @@ export default function HomePage() {
     const participantName = name.trim() || "PO";
     setIdentity({ name: participantName, role: "po" });
     const sessionId = uuid();
-    session.init(sessionId);
     navigate(`/${sessionId}`);
   };
 

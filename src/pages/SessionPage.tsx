@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import { session } from "../session";
@@ -7,21 +7,35 @@ import { $identity } from "../lib/identity";
 import type { ZestiParticipant, ZestiState } from "../lib/types";
 import SessionLayout from "../components/SessionLayout";
 
+const CONNECT_TIMEOUT_MS = 10000;
+
 export default function SessionPage() {
   const { sessionId, hostPeerId } = useParams();
   const identity = useUnit($identity);
   const peerId = useUnit(session.$peerId);
   const state = useUnit(session.$state);
+  const [timedOut, setTimedOut] = useState(false);
 
   // Host: initialize the session (async). Dev: join via joinFx.
   useEffect(() => {
     if (!sessionId) return;
     if (hostPeerId) {
+      console.log("joining");
       session.joinFx({ objectId: sessionId, peerId: hostPeerId });
     } else {
       session.init(sessionId);
     }
   }, [sessionId, hostPeerId]);
+
+  // Connection timeout: if we never get a peerId, show an error.
+  useEffect(() => {
+    if (peerId) {
+      setTimedOut(false);
+      return;
+    }
+    const t = setTimeout(() => setTimedOut(true), CONNECT_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [peerId]);
 
   // Host: once connected (peerId ready) and no state yet, create the initial
   // session state with the host as PO.
@@ -74,20 +88,43 @@ export default function SessionPage() {
     );
   }
 
-  if (!peerId || !state) {
+  // No peerId yet — connecting or timed out.
+  if (!peerId) {
     return (
       <Box sx={{ p: 8, textAlign: "center" }}>
-        <CircularProgress />
-        <Typography sx={{ mt: 2 }} color="text.secondary">
-          Connecting to session…
-        </Typography>
+        {timedOut ? (
+          <>
+            <Typography variant="h5" color="error">
+              Couldn't connect
+            </Typography>
+            <Typography sx={{ mt: 2 }} color="text.secondary">
+              Make sure the host's session is open and you're on the same
+              network, then try again.
+            </Typography>
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{ mt: 3 }}
+              onClick={() => (window.location.hash = "#/")}
+            >
+              Back to home
+            </Button>
+          </>
+        ) : (
+          <>
+            <CircularProgress />
+            <Typography sx={{ mt: 2 }} color="text.secondary">
+              Connecting to session…
+            </Typography>
+          </>
+        )}
       </Box>
     );
   }
 
   // Kicked user — show a removed screen.
-  const zestiState = state as ZestiState;
-  if (peerId && zestiState.kicked.includes(peerId)) {
+  const zestiState = state as ZestiState | null;
+  if (zestiState && zestiState.kicked.includes(peerId)) {
     return (
       <Box sx={{ p: 8, textAlign: "center" }}>
         <Typography variant="h4" color="error">
