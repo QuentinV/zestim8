@@ -73,6 +73,7 @@ export default function Deck() {
             value={value}
             selected={myVote === value}
             disabled={isPO}
+            revealed={!isPO}
             onClick={() =>
               peerId &&
               session.events.submitVote({ participantId: peerId, vote: value })
