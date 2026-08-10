@@ -9,21 +9,21 @@ import {
   useTheme,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import { useUnit } from "effector-react";
-import { session } from "../session";
-import type { ZestiState } from "../lib/types";
+import { session, useMostRecentTurnActiveTicket } from "../session";
+import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
 
 export default function Roster() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const state = useUnit(session.$state) as ZestiState | null;
-  const peerId = useUnit(session.$peerId);
-  const turn = state?.turns.at(-1);
+  const state = useSessionState();
+  const peerId = useSessionPeerId();
+
+  const turn = useMostRecentTurnActiveTicket();
 
   if (!state) return null;
   const isPO = state.hostPeerId === peerId;
   const participants = Object.values(state.participants).filter(
-    (p) => !state.kicked.includes(p.id),
+    (p: any) => !state.kicked.includes(p.id),
   );
 
   return (
@@ -43,7 +43,7 @@ export default function Roster() {
         Players
       </Typography>
       <Stack direction="row" spacing={1}>
-        {participants.map((p) => {
+        {participants.map((p: any) => {
           const isSelf = p.id === peerId;
           const hasVoted =
             turn?.status === "voting" && turn.participants[p.id] !== undefined;

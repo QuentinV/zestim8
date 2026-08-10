@@ -1,4 +1,4 @@
-import type { TurnSessionState } from "@quentinv/chorus";
+import type { Turn, TurnSessionState } from "@quentinv/chorus";
 
 /** The voting phase of a single round (turn). */
 export type VoteStatus = "idle" | "voting" | "revealed";
@@ -29,8 +29,18 @@ export interface ZestiParticipant {
   role: "po" | "dev";
 }
 
+/** A single voting round, tied to a specific ticket. */
+export interface ZestiTurn extends Turn<VoteStatus, VoteValue> {
+  /** The ticket this round is voting on. */
+  ticketId: string;
+  /** Reveal results, computed once all devs have voted. Nullable when no numeric votes. */
+  results?: { average: number | null; median: number | null };
+}
+
 /** The full ZestiM8 session state, extending the Chorus turn session state. */
 export interface ZestiState extends TurnSessionState<VoteStatus, VoteValue> {
+  /** The voting rounds, in order. */
+  turns: ZestiTurn[];
   /** Participants with roles (PO / developer). */
   participants: Record<string, ZestiParticipant>;
   meta: {
@@ -45,6 +55,4 @@ export interface ZestiState extends TurnSessionState<VoteStatus, VoteValue> {
   hostPeerId: string;
   /** Peer ids that have been kicked. */
   kicked: string[];
-  /** Reveal results, computed once all devs have voted. Nullable when no numeric votes. */
-  results?: { average: number | null; median: number | null };
 }

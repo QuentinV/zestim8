@@ -1,13 +1,11 @@
 import { Box, Card, CardContent, Stack, Typography } from "@mui/material";
-import { useUnit } from "effector-react";
-import { session } from "../session";
-import type { ZestiState } from "../lib/types";
+import { useMostRecentTurnActiveTicket } from "../session";
 
 export default function RevealPanel() {
-  const state = useUnit(session.$state) as ZestiState | null;
-  if (!state?.results) return null;
+  const turn = useMostRecentTurnActiveTicket();
+  if (!turn?.results) return null;
 
-  const { average, median } = state.results;
+  const { average, median } = turn.results;
 
   return (
     <Card sx={{ borderColor: "#7C4DFF", borderWidth: 1 }}>

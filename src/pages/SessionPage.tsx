@@ -20,7 +20,6 @@ export default function SessionPage() {
   useEffect(() => {
     if (!sessionId) return;
     if (hostPeerId) {
-      console.log("joining");
       session.joinFx({ objectId: sessionId, peerId: hostPeerId });
     } else {
       session.init(sessionId);

@@ -17,7 +17,7 @@ export default function Footer() {
       }}
     >
       <Typography variant="caption" color="text.secondary">
-        © Copyright Quentin Vanhauteghem
+        © Copyright - Quentin Vanhauteghem 2026
       </Typography>
       <Typography variant="caption" color="text.secondary">
         Built with{" "}

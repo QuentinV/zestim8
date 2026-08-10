@@ -13,19 +13,18 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import { useUnit } from "effector-react";
 import { v4 as uuid } from "uuid";
 import { session } from "../session";
-import type { ZestiState } from "../lib/types";
 import JiraSettings from "./JiraSettings";
+import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
 
 /**
  * The ticket list content, reusable across the desktop fixed sidebar and the
  * mobile drawer. Renders ticket CRUD (PO) + selection.
  */
 export function TicketListContent() {
-  const state = useUnit(session.$state) as ZestiState | null;
-  const peerId = useUnit(session.$peerId);
+  const state = useSessionState();
+  const peerId = useSessionPeerId();
   const [title, setTitle] = useState("");
 
   if (!state) return null;
@@ -68,7 +67,7 @@ export function TicketListContent() {
         )}
       </Box>
       <List sx={{ flex: 1, overflow: "auto" }}>
-        {state.tickets.map((t, i) => (
+        {state.tickets.map((t: any, i: number) => (
           <ListItem
             key={t.id}
             disablePadding

@@ -1,22 +1,22 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { useUnit } from "effector-react";
-import { session } from "../session";
+import { session, useMostRecentTurnActiveTicket } from "../session";
 import { getSuite } from "../lib/suites";
-import type { ZestiState } from "../lib/types";
 import Card from "./Card";
 import RevealPanel from "./RevealPanel";
+import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
 
 export default function Deck() {
-  const state = useUnit(session.$state) as ZestiState | null;
-  const peerId = useUnit(session.$peerId);
+  const state = useSessionState();
+  const peerId = useSessionPeerId();
+  const turn = useMostRecentTurnActiveTicket();
 
   if (!state) return null;
+
   const isPO = state.hostPeerId === peerId;
-  const turn = state.turns.at(-1);
   const suite = getSuite(state.meta.suite);
   const myVote = turn?.participants[peerId ?? ""];
 
-  // No active round yet.
+  // No active round yet for this ticket.
   if (!turn || turn.status === "idle") {
     return (
       <Typography color="text.secondary" sx={{ textAlign: "center", py: 4 }}>
@@ -27,19 +27,19 @@ export default function Deck() {
     );
   }
 
-  // Revealed: show all votes with flip animation + stats.
+  // Revealed: show all votes with flip animation + stats for this ticket.
   if (turn.status === "revealed") {
     const participants = Object.values(state.participants).filter(
-      (p) => !state.kicked.includes(p.id),
+      (p: any) => !state.kicked.includes(p.id),
     );
     const voters = participants.filter(
-      (p) => turn.participants[p.id] !== undefined,
+      (p: any) => turn.participants[p.id] !== undefined,
     );
     return (
       <Box>
         <RevealPanel />
         <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap", mt: 2 }}>
-          {voters.map((p, i) => (
+          {voters.map((p: any, i) => (
             <Box key={p.id} sx={{ textAlign: "center" }}>
               <Card value={turn.participants[p.id]} revealed delay={i * 120} />
               <Typography variant="caption" color="text.secondary">

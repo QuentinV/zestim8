@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { Button, Card, CardContent, Typography } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useUnit } from "effector-react";
-import { session } from "../session";
-import type { ZestiState } from "../lib/types";
+import { session, useMostRecentTurnActiveTicket } from "../session";
+import type { Ticket } from "../lib/types";
 import {
   $jiraHost,
   $jiraToken,
@@ -11,20 +11,22 @@ import {
   fetchJiraTicketFx,
   jiraConfigured,
 } from "../lib/jira";
+import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
 
 export default function TicketStage() {
-  const state = useUnit(session.$state) as ZestiState | null;
-  const peerId = useUnit(session.$peerId);
+  const state = useSessionState();
+  const peerId = useSessionPeerId();
   const jiraHost = useUnit($jiraHost);
   const jiraToken = useUnit($jiraToken);
   const fetchedRef = useRef<Set<string>>(new Set());
 
   const isPO = state?.hostPeerId === peerId;
   const activeTicket = state?.tickets.find(
-    (t) => t.id === state?.activeTicketId,
+    (t: Ticket) => t.id === state?.activeTicketId,
   );
-  const turn = state?.turns.at(-1);
-  const inVoting = turn?.status === "voting" || turn?.status === "revealed";
+
+  const turn = useMostRecentTurnActiveTicket();
+  const inVoting = turn?.status === "voting";
 
   // PO: when a ticket is selected and Jira is configured, fetch the
   // description from Jira and store it in the shared ticket state.

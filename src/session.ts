@@ -1,11 +1,11 @@
-import { createChorus } from "@quentinv/chorus";
-import type { Turn } from "@quentinv/chorus";
+import { createChorus, useSessionState } from "@quentinv/chorus";
 import type {
   Ticket,
   VoteStatus,
   VoteValue,
   ZestiParticipant,
   ZestiState,
+  ZestiTurn,
 } from "./lib/types";
 import { computeStats } from "./lib/stats";
 
@@ -26,6 +26,13 @@ export function allDevelopersVoted(state: ZestiState): boolean {
   const devs = activeDevelopers(state);
   if (devs.length === 0) return false;
   return devs.every((dev) => turn.participants[dev.id] !== undefined);
+}
+
+export function useMostRecentTurnActiveTicket() {
+  const state = useSessionState();
+  return [...(state?.turns ?? [])]
+    .reverse()
+    .find((t) => t.ticketId === state?.activeTicketId);
 }
 
 interface ZestiApi {
@@ -127,14 +134,14 @@ export const session = chorus.createTurnSession<
 
     startRound: (state, ticketId) => {
       if (!state) return state;
-      const turn: Turn<VoteStatus, VoteValue> = {
+      const turn: ZestiTurn = {
         status: "voting",
         participants: {},
+        ticketId,
       };
       return {
         ...state,
         activeTicketId: ticketId,
-        results: undefined,
         turns: [...state.turns, turn],
       };
     },
@@ -146,7 +153,7 @@ export const session = chorus.createTurnSession<
       const turn = state.turns[lastIndex];
       if (turn.status !== "voting") return state;
       if (turn.participants[participantId] === vote) return state;
-      const updatedTurn: Turn<VoteStatus, VoteValue> = {
+      const updatedTurn: ZestiTurn = {
         ...turn,
         participants: { ...turn.participants, [participantId]: vote },
       };
@@ -182,12 +189,19 @@ export const session = chorus.createTurnSession<
 
     setResults: (state, results) => {
       if (!state) return state;
+      const lastIndex = state.turns.length - 1;
+      if (lastIndex < 0) return state;
+      const turn = state.turns[lastIndex];
       if (
-        state.results?.average === results.average &&
-        state.results?.median === results.median
+        turn.results?.average === results.average &&
+        turn.results?.median === results.median
       )
         return state;
-      return { ...state, results };
+      const updatedTurn: ZestiTurn = { ...turn, results };
+      return {
+        ...state,
+        turns: [...state.turns.slice(0, lastIndex), updatedTurn],
+      };
     },
   },
 });

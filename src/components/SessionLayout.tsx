@@ -7,20 +7,19 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { useUnit } from "effector-react";
-import { session } from "../session";
 import SessionHeader from "./SessionHeader";
 import Roster from "./Roster";
 import TicketSidebar, { TicketListContent } from "./TicketSidebar";
 import TicketStage from "./TicketStage";
 import Deck from "./Deck";
 import Footer from "./Footer";
+import { useSessionState } from "@quentinv/chorus";
 
 export default function SessionLayout() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const [ticketsOpen, setTicketsOpen] = useState(false);
-  const state = useUnit(session.$state);
+  const state = useSessionState();
 
   return (
     <Box

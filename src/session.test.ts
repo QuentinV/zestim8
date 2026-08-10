@@ -34,7 +34,7 @@ describe("allDevelopersVoted", () => {
 
   it("is false when the turn is not in voting status", () => {
     const state = makeState({
-      turns: [{ status: "idle", participants: {} }],
+      turns: [{ status: "idle", participants: {}, ticketId: "t1" }],
     });
     expect(allDevelopersVoted(state)).toBe(false);
   });
@@ -45,6 +45,7 @@ describe("allDevelopersVoted", () => {
         {
           status: "voting",
           participants: { dev1: 3 },
+          ticketId: "t1",
         },
       ],
     });
@@ -57,6 +58,7 @@ describe("allDevelopersVoted", () => {
         {
           status: "voting",
           participants: { dev1: 3, dev2: 5 },
+          ticketId: "t1",
         },
       ],
     });
@@ -70,6 +72,7 @@ describe("allDevelopersVoted", () => {
         {
           status: "voting",
           participants: { dev1: 3 },
+          ticketId: "t1",
         },
       ],
     });
@@ -81,7 +84,7 @@ describe("allDevelopersVoted", () => {
       participants: {
         po1: { id: "po1", name: "PO", ready: true, role: "po" },
       },
-      turns: [{ status: "voting", participants: {} }],
+      turns: [{ status: "voting", participants: {}, ticketId: "t1" }],
     });
     expect(allDevelopersVoted(state)).toBe(false);
   });
