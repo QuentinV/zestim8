@@ -1,18 +1,62 @@
+import { useEffect, useRef } from "react";
 import { Button, Card, CardContent, Typography } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useUnit } from "effector-react";
 import { session } from "../session";
 import type { ZestiState } from "../lib/types";
+import {
+  $jiraHost,
+  $jiraToken,
+  extractJiraDescription,
+  fetchJiraTicketFx,
+  jiraConfigured,
+} from "../lib/jira";
 
 export default function TicketStage() {
   const state = useUnit(session.$state) as ZestiState | null;
   const peerId = useUnit(session.$peerId);
+  const jiraHost = useUnit($jiraHost);
+  const jiraToken = useUnit($jiraToken);
+  const fetchedRef = useRef<Set<string>>(new Set());
+
+  const isPO = state?.hostPeerId === peerId;
+  const activeTicket = state?.tickets.find(
+    (t) => t.id === state?.activeTicketId,
+  );
+  const turn = state?.turns.at(-1);
+  const inVoting = turn?.status === "voting" || turn?.status === "revealed";
+
+  // PO: when a ticket is selected and Jira is configured, fetch the
+  // description from Jira and store it in the shared ticket state.
+  useEffect(() => {
+    if (!isPO || !activeTicket) return;
+    if (activeTicket.description) return;
+    if (fetchedRef.current.has(activeTicket.id)) return;
+    if (!jiraConfigured(jiraHost, jiraToken)) return;
+
+    fetchedRef.current.add(activeTicket.id);
+
+    fetchJiraTicketFx({
+      host: jiraHost,
+      token: jiraToken,
+      issueKey: activeTicket.title,
+    })
+      .then((issue) => {
+        const description = extractJiraDescription(issue.fields?.description);
+        if (description) {
+          session.events.updateTicket({
+            id: activeTicket.id,
+            patch: { description },
+          });
+        }
+      })
+      .catch(() => {
+        // Allow retry on next selection if the fetch failed.
+        fetchedRef.current.delete(activeTicket.id);
+      });
+  }, [isPO, activeTicket, jiraHost, jiraToken]);
 
   if (!state) return null;
-  const isPO = state.hostPeerId === peerId;
-  const activeTicket = state.tickets.find((t) => t.id === state.activeTicketId);
-  const turn = state.turns.at(-1);
-  const inVoting = turn?.status === "voting" || turn?.status === "revealed";
 
   return (
     <Card sx={{ mb: 3 }}>
@@ -23,6 +67,15 @@ export default function TicketStage() {
               Active ticket
             </Typography>
             <Typography variant="h5">{activeTicket.title}</Typography>
+            {activeTicket.description && (
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 1, whiteSpace: "pre-wrap" }}
+              >
+                {activeTicket.description}
+              </Typography>
+            )}
             {activeTicket.notes && (
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                 {activeTicket.notes}

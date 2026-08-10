@@ -44,6 +44,32 @@ Open `http://localhost:5173` — create a session as **Product Owner** or join o
 5. **Auto-reveal** — when all developers have voted, cards flip open with a staggered animation and the **average + median** are shown.
 6. **PO can kick** a participant at any time.
 
+## 🔗 Jira Integration
+
+ZestiM8 can pull ticket descriptions from an on-premise Jira instance so the whole team sees the ticket details when the PO selects it.
+
+### How it works
+
+1. The PO opens the **Jira** section at the bottom of the ticket sidebar.
+2. The PO enters the **Jira host** (e.g. `https://jira.company.com`) and a **personal access token**.
+3. The token is stored **only in the PO's browser** (`localStorage`) — it is never shared through the P2P session state.
+4. When the PO adds a ticket whose title is a Jira issue key (e.g. `PROJ-123`) and selects it, the app fetches the description via a Vercel proxy and stores it in the shared ticket state.
+5. All participants see the description in the ticket stage.
+
+### Deploying the proxy
+
+The `jira-proxy/` subfolder is a standalone Vercel serverless function that forwards requests to your on-premise Jira API (solving CORS).
+
+```bash
+cd jira-proxy
+npm install
+npx vercel deploy --prod
+```
+
+After deploying, update `JIRA_PROXY_URL` in `src/lib/jira.ts` with your Vercel URL (e.g. `https://zestim8-jira-proxy.vercel.app`).
+
+> **Note:** The proxy only accepts HTTPS hosts and requires an `Authorization: Bearer <token>` header. The token is sent from the PO's browser to the proxy, then forwarded to Jira — it is never stored server-side.
+
 ### Blind voting
 
 Votes are stored in plaintext in the synced state but **hidden in the UI** until reveal. Everyone sees only their own card and a live "✓ voted / ⏳ waiting" status strip. The PO sees counts, never values, until reveal.

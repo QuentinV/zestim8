@@ -17,6 +17,7 @@ import { useUnit } from "effector-react";
 import { v4 as uuid } from "uuid";
 import { session } from "../session";
 import type { ZestiState } from "../lib/types";
+import JiraSettings from "./JiraSettings";
 
 /**
  * The ticket list content, reusable across the desktop fixed sidebar and the
@@ -119,6 +120,7 @@ export function TicketListContent() {
           </Typography>
         )}
       </List>
+      {isPO && <JiraSettings />}
     </Box>
   );
 }

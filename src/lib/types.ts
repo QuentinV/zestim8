@@ -17,6 +17,8 @@ export interface Ticket {
   id: string;
   title: string;
   notes?: string;
+  /** Jira description fetched by the PO via the Vercel proxy. */
+  description?: string;
 }
 
 /** A participant with a role. */
