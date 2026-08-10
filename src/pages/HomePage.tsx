@@ -15,6 +15,7 @@ import {
 import { v4 as uuid } from "uuid";
 import { setIdentity } from "../lib/identity";
 import type { Role } from "../lib/identity";
+import { decodeJoinCode } from "../lib/joinCode";
 import Footer from "../components/Footer";
 
 export default function HomePage() {
@@ -33,14 +34,10 @@ export default function HomePage() {
   const joinSession = () => {
     const participantName = name.trim() || "Player";
     setIdentity({ name: participantName, role: "dev" });
-    const input = joinInput.trim();
-    if (!input) return;
+    const decoded = decodeJoinCode(joinInput);
+    if (!decoded) return;
 
-    // Accept either a full join link (#/sessionId/hostPeerId) or a bare session id.
-    const hashMatch = input.match(/#\/([^/]+)(?:\/([^/]+))?/);
-    const sessionId = hashMatch?.[1] ?? input;
-    const hostPeerId = hashMatch?.[2];
-    navigate(hostPeerId ? `/${sessionId}/${hostPeerId}` : `/${sessionId}`);
+    navigate(`/${decoded.sessionId}/${decoded.hostPeerId}`);
   };
 
   return (
@@ -87,8 +84,8 @@ export default function HomePage() {
                 ) : (
                   <Stack spacing={1}>
                     <TextField
-                      label="Join link or session ID"
-                      placeholder="#/sessionId/hostPeerId"
+                      label="Join code"
+                      placeholder="Paste the join code here"
                       value={joinInput}
                       onChange={(e) => setJoinInput(e.target.value)}
                       fullWidth

@@ -8,7 +8,8 @@ import {
 } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import ListAltIcon from "@mui/icons-material/ListAlt";
-import { QRCode, useSessionId, useSessionPeerId } from "@quentinv/chorus";
+import { useSessionId, useSessionPeerId } from "@quentinv/chorus";
+import { encodeJoinCode } from "../lib/joinCode";
 
 interface SessionHeaderProps {
   onToggleTickets?: () => void;
@@ -18,13 +19,10 @@ export default function SessionHeader({ onToggleTickets }: SessionHeaderProps) {
   const sessionId = useSessionId();
   const peerId = useSessionPeerId();
 
-  const joinUrl =
-    sessionId && peerId
-      ? `${location.origin}${location.pathname}#/${sessionId}/${peerId}`
-      : "";
+  const joinCode = sessionId && peerId ? encodeJoinCode(sessionId, peerId) : "";
 
-  const copyLink = () => {
-    if (joinUrl) navigator.clipboard?.writeText(joinUrl);
+  const copyJoinCode = () => {
+    if (joinCode) navigator.clipboard?.writeText(joinCode);
   };
 
   return (
@@ -52,23 +50,18 @@ export default function SessionHeader({ onToggleTickets }: SessionHeaderProps) {
             </Tooltip>
           )}
 
-          {/* Copy join link — always available (handy on phones) */}
-          <Tooltip title={joinUrl ? "Copy join link" : "Not connected yet"}>
+          {/* Copy join code — always available (handy on phones) */}
+          <Tooltip title={joinCode ? "Copy join code" : "Not connected yet"}>
             <span>
               <IconButton
                 color="inherit"
-                onClick={copyLink}
-                disabled={!joinUrl}
+                onClick={copyJoinCode}
+                disabled={!joinCode}
               >
                 <ContentCopyIcon />
               </IconButton>
             </span>
           </Tooltip>
-
-          {/* QR code — desktop only (phones use the link / are already connected) */}
-          <Box sx={{ display: { xs: "none", sm: "block" } }}>
-            <QRCode bgColor="#121212" fgColor="#7C4DFF" title="Scan to join" />
-          </Box>
         </Box>
       </Toolbar>
     </AppBar>
