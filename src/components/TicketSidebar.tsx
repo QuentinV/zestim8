@@ -102,7 +102,7 @@ export function TicketListContent() {
           >
             <ListItemButton
               selected={state.activeTicketId === t.id}
-              onClick={() => session.events.selectTicket(t.id)}
+              onClick={() => isPO && session.events.selectTicket(t.id)}
             >
               <ListItemText
                 primary={t.title}

@@ -62,8 +62,8 @@ export default function Deck() {
       </Typography>
       <Stack
         direction="row"
-        spacing={1.5}
         sx={{
+          gap: 2,
           flexWrap: "wrap",
           mt: 1,
           justifyContent: { xs: "center", md: "flex-start" },
