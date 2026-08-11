@@ -7,7 +7,6 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/:sessionId" element={<SessionPage />} />
-      <Route path="/:sessionId/:hostPeerId" element={<SessionPage />} />
     </Routes>
   );
 }

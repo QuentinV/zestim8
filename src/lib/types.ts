@@ -51,8 +51,6 @@ export interface ZestiState extends TurnSessionState<VoteStatus, VoteValue> {
   };
   tickets: Ticket[];
   activeTicketId: string | null;
-  /** The peer id of the PO (host). */
-  hostPeerId: string;
-  /** Peer ids that have been kicked. */
+  hostId: string;
   kicked: string[];
 }

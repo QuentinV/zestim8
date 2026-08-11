@@ -3,18 +3,20 @@ import { session, useMostRecentTurnActiveTicket } from "../session";
 import { getSuite } from "../lib/suites";
 import Card from "./Card";
 import RevealPanel from "./RevealPanel";
-import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
+import { useSessionState } from "@quentinv/chorus";
+import { useUnit } from "effector-react";
+import { $identity } from "../lib/identity";
 
 export default function Deck() {
   const state = useSessionState();
-  const peerId = useSessionPeerId();
+  const identify = useUnit($identity);
   const turn = useMostRecentTurnActiveTicket();
 
   if (!state) return null;
 
-  const isPO = state.hostPeerId === peerId;
+  const isPO = state.hostId === identify?.id;
   const suite = getSuite(state.meta.suite);
-  const myVote = turn?.participants[peerId ?? ""];
+  const myVote = turn?.participants[identify?.id ?? ""];
 
   // No active round yet for this ticket.
   if (!turn || turn.status === "idle") {
@@ -75,8 +77,11 @@ export default function Deck() {
             disabled={isPO}
             revealed={!isPO}
             onClick={() =>
-              peerId &&
-              session.events.submitVote({ participantId: peerId, vote: value })
+              identify?.id &&
+              session.events.submitVote({
+                participantId: identify?.id,
+                vote: value,
+              })
             }
           />
         ))}

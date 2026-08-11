@@ -1,5 +1,5 @@
 /**
- * Encode/decode a join code combining sessionId and hostPeerId into a single
+ * Encode/decode a join code combining sessionId and hostId into a single
  * URL-safe base64 string. This is not encryption — it just packs the two IDs
  * into one copy-pasteable string.
  */
@@ -22,15 +22,15 @@ export function encodeJoinCode(sessionId: string, peerId: string): string {
 
 export function decodeJoinCode(
   code: string,
-): { sessionId: string; hostPeerId: string } | null {
+): { sessionId: string; peerId: string } | null {
   try {
     const decoded = fromBase64Url(code.trim());
     const sepIndex = decoded.indexOf(SEPARATOR);
     if (sepIndex <= 0 || sepIndex === decoded.length - 1) return null;
     const sessionId = decoded.slice(0, sepIndex);
-    const hostPeerId = decoded.slice(sepIndex + 1);
-    if (!sessionId || !hostPeerId) return null;
-    return { sessionId, hostPeerId };
+    const peerId = decoded.slice(sepIndex + 1);
+    if (!sessionId || !peerId) return null;
+    return { sessionId, peerId };
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-import { createChorus, useSessionState } from "@quentinv/chorus";
+import { createChorus, Participant, useSessionState } from "@quentinv/chorus";
 import type {
   Ticket,
   VoteStatus,
@@ -8,8 +8,12 @@ import type {
   ZestiTurn,
 } from "./lib/types";
 import { computeStats } from "./lib/stats";
+import { $identity } from "./lib/identity";
+import { sample } from "effector";
 
-export const chorus = createChorus();
+export const chorus = createChorus({
+  debug: localStorage.getItem("zestim8-debug") === "1",
+});
 
 /** All developers (non-PO, non-kicked) in the current session. */
 function activeDevelopers(state: ZestiState): ZestiParticipant[] {
@@ -40,7 +44,6 @@ interface ZestiApi {
     state: ZestiState,
     payload: { participant: ZestiParticipant },
   ) => ZestiState | void;
-  setHost: (state: ZestiState, peerId: string) => ZestiState | void;
   addTicket: (state: ZestiState, ticket: Ticket) => ZestiState | void;
   updateTicket: (
     state: ZestiState,
@@ -87,12 +90,6 @@ export const session = chorus.createTurnSession<
           [participant.id]: participant,
         },
       };
-    },
-
-    setHost: (state, peerId) => {
-      if (!state || !peerId) return state;
-      if (state.hostPeerId === peerId) return state;
-      return { ...state, hostPeerId: peerId };
     },
 
     addTicket: (state, ticket) => {
@@ -204,6 +201,15 @@ export const session = chorus.createTurnSession<
       };
     },
   },
+});
+
+sample({
+  clock: session.$state,
+  source: $identity,
+  filter: (ident, state) =>
+    state !== null && ident !== null && !state.participants[ident.id],
+  fn: (participant) => participant as unknown as Participant,
+  target: session.events.joinParticipant,
 });
 
 // Auto-reveal: when all developers have voted, advance the turn to 'revealed'

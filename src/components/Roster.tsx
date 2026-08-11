@@ -10,18 +10,20 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { session, useMostRecentTurnActiveTicket } from "../session";
-import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
+import { useSessionState } from "@quentinv/chorus";
+import { useUnit } from "effector-react";
+import { $identity } from "../lib/identity";
 
 export default function Roster() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const state = useSessionState();
-  const peerId = useSessionPeerId();
+  const identity = useUnit($identity);
 
   const turn = useMostRecentTurnActiveTicket();
 
   if (!state) return null;
-  const isPO = state.hostPeerId === peerId;
+  const isPO = state.hostId === identity?.id;
   const participants = Object.values(state.participants).filter(
     (p: any) => !state.kicked.includes(p.id),
   );
@@ -44,7 +46,7 @@ export default function Roster() {
       </Typography>
       <Stack direction="row" spacing={1}>
         {participants.map((p: any) => {
-          const isSelf = p.id === peerId;
+          const isSelf = p.id === identity?.id;
           const hasVoted =
             turn?.status === "voting" && turn.participants[p.id] !== undefined;
           const isRevealed = turn?.status === "revealed";

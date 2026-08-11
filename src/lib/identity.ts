@@ -3,6 +3,7 @@ import { createEvent, createStore } from "effector";
 export type Role = "po" | "dev";
 
 export interface Identity {
+  id: string;
   name: string;
   role: Role;
 }

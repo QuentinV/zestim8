@@ -11,16 +11,17 @@ import {
   fetchJiraTicketFx,
   jiraConfigured,
 } from "../lib/jira";
-import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
+import { useSessionState } from "@quentinv/chorus";
+import { $identity } from "../lib/identity";
 
 export default function TicketStage() {
   const state = useSessionState();
-  const peerId = useSessionPeerId();
+  const identity = useUnit($identity);
   const jiraHost = useUnit($jiraHost);
   const jiraToken = useUnit($jiraToken);
   const fetchedRef = useRef<Set<string>>(new Set());
 
-  const isPO = state?.hostPeerId === peerId;
+  const isPO = state?.hostId === identity?.id;
   const activeTicket = state?.tickets.find(
     (t: Ticket) => t.id === state?.activeTicketId,
   );

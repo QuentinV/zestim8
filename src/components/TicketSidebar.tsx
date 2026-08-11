@@ -16,7 +16,9 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import { v4 as uuid } from "uuid";
 import { session } from "../session";
 import JiraSettings from "./JiraSettings";
-import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
+import { useSessionState } from "@quentinv/chorus";
+import { useUnit } from "effector-react";
+import { $identity } from "../lib/identity";
 
 /**
  * The ticket list content, reusable across the desktop fixed sidebar and the
@@ -24,11 +26,11 @@ import { useSessionPeerId, useSessionState } from "@quentinv/chorus";
  */
 export function TicketListContent() {
   const state = useSessionState();
-  const peerId = useSessionPeerId();
+  const identity = useUnit($identity);
   const [title, setTitle] = useState("");
 
   if (!state) return null;
-  const isPO = state.hostPeerId === peerId;
+  const isPO = state.hostId === identity?.id;
 
   const addTicket = () => {
     const t = title.trim();
